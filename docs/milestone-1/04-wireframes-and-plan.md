@@ -167,9 +167,9 @@ Reserved for coordination, integration and administration (stand-ups, board upda
 
 - ## Sprint 1 risks
 
-| ID | Risk | Likelihood | Impact | Response |
-|---|---|---|---|---|
-| RK-1 | With only two members, one person being ill or busy blocks every review | Medium | High | Open each pull request by mid Week 5, so a delayed review still leaves time to fix findings |
-| RK-2 | AAA specifications and the UML model drift apart while both are edited | Medium | Medium | Do the 30-minute pairing session before T3 starts, and re-run the desk-check after any model change |
-| RK-3 | A new policy question (e.g. unknown doctor IDs) appears during the sprint | Low | Medium | Record it as an open question on the US-02 card and pay for it from the 3-hour buffer, not by cutting review |
-| RK-4 | Wireframe View C and acceptance examples AQ-01…AQ-05 disagree | Low | Medium | Stop and settle the difference before continuing, as the replan rules say |
+| ID | Risk | Likelihood | Impact | Response | Owner |
+|---|---|---|---|---|---|
+| RK-1 | With only two members, one person being ill or busy blocks every review | Medium | High | Open each pull request by mid Week 5, so a delayed review still leaves time to fix findings | Zhin |
+| RK-2 | AAA specifications and the UML model drift apart while both are edited | Medium | Medium | Do the 30-minute pairing session before T3 starts, and re-run the desk-check after any model change | Laven |
+| RK-3 | A new policy question (e.g. unknown doctor IDs) appears during the sprint | Low | Medium | Record it as an open question on the US-02 card and pay for it from the 3-hour buffer, not by cutting review. If the buffer is already spent, reduce polishing of wireframe Views A and B before cutting T3 or T5 | Laven |
+| RK-4 | Wireframe View C, acceptance examples AQ-01…AQ-05 and the UML model disagree | Low | Medium | Stop and settle the difference before continuing, as the replan rules say | Zhin |
