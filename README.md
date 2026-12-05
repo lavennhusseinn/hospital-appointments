@@ -1,0 +1,184 @@
+# Hospital Outpatient Appointment & Consultation Booking System
+
+**SE506 — Object Oriented Development and Agile Practices · University of Kurdistan Hewlêr**
+**Project Milestone 1 — Sprint 0 Kickoff** (Assessment 3, Part 1 of 4) · Module Leader: Dr. Polla Abdulhamid Fattah
+
+| | |
+|---|---|
+| **Selected domain** | Hospital Management: outpatient consultation booking. Receptionists book Standard and Priority/Chronic patients with hospital doctors under tier limits, slot-duration limits and non-overlapping `[start, end)` doctor schedules. This is an equivalent of Domain A. |
+| **Team** | Team Zhin & Laven (2 members) |
+| **Delivery mode** | Planning, OO modelling and simulated sprint (design only). The optional Java implementation is not selected |
+| **Sprint 1 slice** | US-02: Inspect a doctor's availability without creating or modifying appointments |
+
+## Team members
+
+| Name | Sprint 0/1 role |
+|---|---|
+| Zhin | Modelling lead · Scrum facilitator |
+| Laven | Acceptance / test-spec lead · Repository & CI lead |
+
+## Milestone 1 deliverables
+
+| # | Document | Contents |
+|---|---|---|
+| 1.1 | [01 — Vision & Scope](docs/milestone-1/01-vision-and-scope.md) | Vision statement, scope boundary table, constraints vs assumptions, Decision Notes DN-01 & DN-02 |
+| 1.2 | [02 — Initial Domain Model](docs/milestone-1/02-initial-domain-model.md) | Starter smell diagnosis S1–S7, invariants INV-1…9 with owners, Mermaid UML class diagram, valid and conflicting scenario traces |
+| 1.3 | [03 — Backlog & Acceptance](docs/milestone-1/03-backlog-and-acceptance.md) | 3 epics, 6-item ordered backlog, INVEST check, US-02 Story Card (C.2), AQ-01…AQ-05 (C.3), AAA test specification |
+| 1.4 | [04 — Wireframes & Plan](docs/milestone-1/04-wireframes-and-plan.md) | Views A, B, C, the sketch walkthrough, capacity-aware Sprint 1 plan (C.6) |
+| 1.5 | [05 — Team Agreements & DoD](docs/milestone-1/05-team-agreements-and-dod.md) | Definition of Done (C.4), team agreement & Kanban WIP policy (C.7), PR review evidence (C.8), repository gate |
+| — | [06 — Walkthrough script](docs/milestone-1/06-walkthrough-script.md) | Speaking order for the in-class walkthrough |
+
+
+## Domain model (UML class diagram)
+
+The proposed object-oriented design for Sprint 1. Full explanation, invariants and scenario traces are in [02 — Initial Domain Model](docs/milestone-1/02-initial-domain-model.md).
+
+```mermaid
+classDiagram
+    direction TB
+
+    class ConsoleView {
+        <<boundary>>
+        +showOutcome(BookingOutcome outcome) void
+        +showAvailability(String doctorId, AvailabilityResult result) void
+    }
+
+    class AppointmentCoordinator {
+        -int nextNumber
+        +book(Patient patient, String doctorId, LocalDateTime start, LocalDateTime endExclusive) BookingOutcome
+        +checkAvailability(String doctorId, LocalDateTime start, LocalDateTime endExclusive) AvailabilityResult
+        +appointments() List~Appointment~
+        -activeCountFor(String patientId) int
+        -hasConflict(String doctorId, TimeSlot slot) boolean
+        -isValidPeriod(LocalDateTime start, LocalDateTime endExclusive) boolean
+    }
+
+    class TierPolicy {
+        -int minMinutes = 15
+        +check(PatientTier tier, int activeAppointments, long minutes) RuleVerdict
+    }
+
+    class Appointment {
+        <<immutable>>
+        -String id
+        -String patientId
+        -String doctorId
+        +id() String
+        +patientId() String
+        +doctorId() String
+        +slot() TimeSlot
+        +occupies(String doctorId, TimeSlot other) boolean
+    }
+
+    class TimeSlot {
+        <<value object>>
+        -LocalDateTime start
+        -LocalDateTime endExclusive
+        +TimeSlot(LocalDateTime start, LocalDateTime endExclusive)
+        +start() LocalDateTime
+        +endExclusive() LocalDateTime
+        +overlaps(TimeSlot other) boolean
+        +durationMinutes() long
+    }
+
+    class Patient {
+        <<immutable>>
+        -String id
+        +id() String
+        +tier() PatientTier
+    }
+
+    class PatientTier {
+        <<enumeration>>
+        STANDARD
+        PRIORITY_CHRONIC
+        +maxActive() int
+        +maxMinutes() int
+    }
+
+    class BookingOutcome {
+        <<value object>>
+        -String appointmentId
+        -String reason
+        +confirmed(Appointment appointment)$ BookingOutcome
+        +rejected(OutcomeType type, String reason)$ BookingOutcome
+        +type() OutcomeType
+        +isConfirmed() boolean
+        +appointmentId() Optional~String~
+        +reason() String
+    }
+
+    class OutcomeType {
+        <<enumeration>>
+        CONFIRMED
+        REJECTED_DOCTOR_UNAVAILABLE
+        REJECTED_ACTIVE_LIMIT
+        REJECTED_DURATION
+        INVALID_PERIOD
+    }
+
+    class RuleVerdict {
+        <<enumeration>>
+        ALLOWED
+        ACTIVE_LIMIT_REACHED
+        DURATION_OUT_OF_RANGE
+    }
+
+    class AvailabilityResult {
+        <<enumeration>>
+        AVAILABLE
+        UNAVAILABLE
+        INVALID_PERIOD
+    }
+
+    ConsoleView ..> AppointmentCoordinator : calls
+    ConsoleView ..> BookingOutcome : formats
+    AppointmentCoordinator "1" *-- "0..*" Appointment : stores
+    AppointmentCoordinator "1" --> "1" TierPolicy : uses
+    AppointmentCoordinator ..> Patient : reads tier
+    AppointmentCoordinator ..> BookingOutcome : creates
+    AppointmentCoordinator ..> AvailabilityResult : returns
+    Appointment "1" *-- "1" TimeSlot : occupies
+    Patient "0..*" --> "1" PatientTier : belongs to
+    TierPolicy ..> PatientTier : reads limits
+    TierPolicy ..> RuleVerdict : returns
+    BookingOutcome "0..*" --> "1" OutcomeType : type
+```
+
+## Repository layout
+
+```
+README.md
+docs/milestone-1/01-vision-and-scope.md
+docs/milestone-1/02-initial-domain-model.md
+docs/milestone-1/03-backlog-and-acceptance.md
+docs/milestone-1/04-wireframes-and-plan.md
+docs/milestone-1/05-team-agreements-and-dod.md
+docs/milestone-1/06-walkthrough-script.md
+scripts/check.sh                  # repository verification gate
+.github/workflows/ci.yml          # runs the gate on every push / PR
+.github/pull_request_template.md  # C.8 headings for every PR
+.gitattributes                    # keeps *.sh in LF line endings
+```
+
+`src/` is not included: Java implementation is optional for Milestone 1, and the team chose a design-only delivery.
+
+## Running the check from a fresh checkout
+
+Requirements: Git and Bash (Linux, macOS, Git Bash or WSL on Windows; not PowerShell).
+
+```bash
+git clone https://github.com/lavennhusseinn/hospital-appointments-m1
+cd hospital-appointments-m1
+bash scripts/check.sh
+```
+
+The script checks that every required file and heading exists, that the Mermaid diagram is present, and that no `{{placeholder}}` is left. It ends with `All Milestone 1 checks passed.` and exit status 0, or lists each problem and exits with status 1. The same command runs in GitHub Actions on every push and pull request.
+
+**Branch policy:** the Milestone 1 files were committed directly to `main`. From Sprint 1, changes reach `main` only through reviewed pull requests, as a manual policy (branch protection is not enabled). See doc 05 §2.
+
+## Known limitations (Milestone 1)
+
+- Design only: no running booking program yet. The CI gate checks document **structure**, not that the model is correct.
+- In-memory, single-coordinator, single-receptionist scope (DN-01). Synthetic patients and doctors only.
+- Not a full hospital information system. Wards, billing, pharmacy, lab and EHR are deliberately deferred (doc 01 §2).

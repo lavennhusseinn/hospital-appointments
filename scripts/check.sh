@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+# Milestone 1 repository gate: verifies that every required deliverable file and
+# heading exists, that Mermaid diagrams are present, and that no {{placeholder}} remains.
+# Exit status 0 = pass, non-zero = fail. Run from the repository root:  bash scripts/check.sh
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+DOCS="docs/milestone-1"
+failures=0
+
+fail() { echo "FAIL: $1"; failures=$((failures + 1)); }
+pass() { echo "ok:   $1"; }
+
+require_file() {
+  if [[ -f "$1" ]]; then pass "file $1"; else fail "missing file $1"; fi
+}
+
+require_heading() {   # $1 = file, $2 = exact heading text (fixed string, line start)
+  if [[ -f "$1" ]] && grep -qF -- "$2" "$1"; then
+    pass "$1 has '$2'"
+  else
+    fail "$1 is missing heading '$2'"
+  fi
+}
+
+require_count() {     # $1 = file, $2 = fixed string, $3 = minimum occurrences
+  local n=0
+  [[ -f "$1" ]] && n=$(grep -cF -- "$2" "$1" || true)
+  if (( n >= $3 )); then pass "$1 has >= $3 x '$2' ($n)"; else fail "$1 has $n x '$2', needs >= $3"; fi
+}
+
+echo "== Required files =="
+for f in README.md \
+         "$DOCS/01-vision-and-scope.md" \
+         "$DOCS/02-initial-domain-model.md" \
+         "$DOCS/03-backlog-and-acceptance.md" \
+         "$DOCS/04-wireframes-and-plan.md" \
+         "$DOCS/05-team-agreements-and-dod.md" \
+         .github/workflows/ci.yml \
+         .github/pull_request_template.md; do
+  require_file "$f"
+done
+
+echo "== Deliverable 1.1: vision and scope =="
+f="$DOCS/01-vision-and-scope.md"
+require_heading "$f" "## 1. Vision Statement"
+require_heading "$f" "## 2. Scope Boundary Table"
+require_heading "$f" "## 3. Fixed Technical Constraints vs. Temporary Assumptions"
+require_heading "$f" "## 4. Decision Notes"
+require_count   "$f" "**Revisit trigger**" 2
+
+echo "== Deliverable 1.2: domain model =="
+f="$DOCS/02-initial-domain-model.md"
+require_heading "$f" "## 2. Encapsulation & Invariants Diagnosis"
+require_heading "$f" "## 3. UML Class Diagram"
+require_heading "$f" "## 4. Scenario Responsibility Walkthrough"
+require_count   "$f" '```mermaid' 1
+require_count   "$f" "classDiagram" 1
+
+echo "== Deliverable 1.3: backlog and acceptance =="
+f="$DOCS/03-backlog-and-acceptance.md"
+require_heading "$f" "## 2. Ordered Product Backlog"
+require_heading "$f" "### 2.2 INVEST check"
+for h in "## Actor and value" "## Scope" "## Rules and assumptions" "## Estimate"; do
+  require_heading "$f" "$h"
+done
+for id in AQ-01 AQ-02 AQ-03 AQ-04 AQ-05; do
+  require_heading "$f" "# $id:"
+done
+for h in "## Given" "## When" "## Then" "## State afterwards"; do
+  require_count "$f" "$h" 5
+done
+require_count "$f" "**EN-01**" 1
+
+echo "== Deliverable 1.4: wireframes and plan =="
+f="$DOCS/04-wireframes-and-plan.md"
+require_heading "$f" "### View A"
+require_heading "$f" "### View B"
+require_heading "$f" "### View C"
+for h in "## Iteration goal" "## Capacity" "## Forecast work" "## When to replan"; do
+  require_heading "$f" "$h"
+done
+require_heading "$f" "Unallocated uncertainty buffer"
+
+echo "== Deliverable 1.5: team agreements =="
+f="$DOCS/05-team-agreements-and-dod.md"
+require_heading "$f" "## 1. Definition of Done"
+require_heading "$f" "## 2. Team Agreement"
+require_heading "$f" "**WIP limit:**"
+require_heading "$f" "## 3. Pull Request Review Evidence"
+
+echo "== No unfilled placeholders (Appendix C.1) =="
+# The literal phrase {{placeholder}} is allowed where the docs talk about the rule itself.
+left=$(grep -rnE '\{\{[^}]*\}\}' README.md "$DOCS" | grep -vF '{{placeholder}}' || true)
+if [[ -n "$left" ]]; then
+  echo "$left"
+  fail "unfilled {{...}} placeholders remain (replace them with real team data)"
+else
+  pass "no unfilled placeholders"
+fi
+
+echo
+if (( failures > 0 )); then
+  echo "Milestone 1 checks FAILED: $failures problem(s)."
+  exit 1
+fi
+echo "All Milestone 1 checks passed."
