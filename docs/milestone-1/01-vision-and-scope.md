@@ -98,3 +98,13 @@ What the vision deliberately does **not** promise: a full hospital information s
 | **Current limitation** | Only the "end not after start" and "different calendar day" cases are reported as `INVALID_PERIOD`. Null times are treated as programming errors (`NullPointerException`), not user errors. Malformed text input (for example "9 o'clock") belongs to the future console layer, not the coordinator |
 | **Revisit trigger** | A web or other UI layer needs field-level error messages, **or** more invalid-input kinds appear (past dates, outside clinic hours) and one enum value is no longer specific enough |
 | **Status / validation** | Proposed by Laven at kickoff. Assigned reviewer: Zhin |
+---
+
+## 5. Glossary
+
+| Term | Meaning in this project |
+|---|---|
+| Active appointment | A confirmed appointment that still counts towards the patient's tier limit (all stored appointments, until cancellation exists) |
+| Time slot [start, end) | A period that includes its start time but not its end time, so 09:00–09:30 and 09:30–10:00 do not overlap |
+| Tier | The patient category (Standard or Priority/Chronic) that decides the active-appointment limit and the maximum slot length |
+| Availability enquiry | A read-only question "is this doctor free for this slot?" that never creates, changes or removes an appointment |
