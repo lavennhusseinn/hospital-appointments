@@ -103,15 +103,15 @@ classDiagram
         <<interface>>
         +now() LocalDateTime
     }
-    class AppointmentStore {
+        class AppointmentStore {
         <<interface>>
+        +countActiveFor(String patientId) int
+        +all() List~Appointment~
         +add(Appointment appointment)
     }
     class AppointmentReader {
         <<interface>>
         +forDoctor(String doctorId) List~Appointment~
-        +countActiveFor(String patientId) int
-        +all() List~Appointment~
     }
     class StandardPatientPolicy {
         maxActive = 2
