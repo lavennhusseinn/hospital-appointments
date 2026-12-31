@@ -26,7 +26,7 @@ The two episodes are simulated, as the deliverable asks. They are design traces,
 | Green 1   | TC-02                                                                        | Any appointment of this doctor on that day means UNAVAILABLE                              | TC-01, TC-02 and TC-05 pass                           |
 | Red 2     | TC-03: ask for 09:30 to 10:00, then 08:30 to 09:00. Expected AVAILABLE twice | The rule from Green 1                                                                     | The result assertion fails: the rule is too strict    |
 | Green 2   | TC-03, and TC-04 one minute further                                          | Two slots overlap only if each one starts before the other one ends                       | TC-01 to TC-05 pass                                   |
-| Refactor  | All earlier checks again                                                     | The rule moves to TimeSlot.overlaps. AvailabilityQuery and Booking​Coordinator both use it | No answer changes. TC-08 passes with the same rule    |
+| Refactor  | All earlier checks again                                                     | The rule moves to TimeSlot.overlaps. AvailabilityQuery and BookingCoordinator both use it | No answer changes. TC-08 passes with the same rule    |
 
 The period check (TC-06) is a separate, small cycle of the same kind. We do not claim a full trace for it.
 
@@ -46,8 +46,8 @@ The period check (TC-06) is a separate, small cycle of the same kind. We do not 
 
 | **Stage** | **Failing or passing check**                                                                                                  | **Rule in the design**                                                        | **Result**                                                                                |
 |-----------|-------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|
-| Red       | TC-14 a: the clock says 10:00 on 2026-12-15, book 09:59 to 10:29. Expected REJECTED\_​PAST\_​DATE, nothing stored, nothing sent | No time rule                                                                  | Three assertions fail: the result is CONFIRMED, one record is stored, one message is sent |
-| Green     | TC-14 a                                                                                                                       | After the period check, a start earlier than now() gives REJECTED\_​PAST\_​DATE | TC-14 a passes                                                                            |
+| Red       | TC-14 a: the clock says 10:00 on 2026-12-15, book 09:59 to 10:29. Expected REJECTED\_PAST\_DATE, nothing stored, nothing sent | No time rule                                                                  | Three assertions fail: the result is CONFIRMED, one record is stored, one message is sent |
+| Green     | TC-14 a                                                                                                                       | After the period check, a start earlier than now() gives REJECTED\_PAST\_DATE | TC-14 a passes                                                                            |
 | Refactor  | TC-14 b (10:00) and c (10:01), and TC-07 to TC-13 again                                                                       | now() is read once per request. The check is named and always comes second    | All pass. 10:00 itself is allowed, because it is not earlier than now()                   |
 
 ![Figure 4.5](images/figure-4-5.png)
@@ -139,7 +139,7 @@ b) check(D1, 08:31, 09:01)</td>
 <td>a) check(D1, 10:00, 10:00)<br />
 b) check(D1, 10:30, 10:00)<br />
 c) check(D1, 23:45, 00:15 next day)</td>
-<td>INVALID_​PERIOD for all, no exception</td>
+<td>INVALID_PERIOD for all, no exception</td>
 <td>Unchanged</td>
 </tr>
 <tr class="even">
@@ -157,7 +157,7 @@ c) check(D1, 23:45, 00:15 next day)</td>
 <td>TC-08</td>
 <td>S1</td>
 <td>book(P2, D1, 09:15, 09:45)</td>
-<td>REJECTED_​DOCTOR_​UNAVAILABLE</td>
+<td>REJECTED_DOCTOR_UNAVAILABLE</td>
 <td>Unchanged. No message</td>
 </tr>
 <tr class="odd">
@@ -172,7 +172,7 @@ b) book(P2, D2, 09:00, 09:30)</td>
 <td>TC-10</td>
 <td>Empty store</td>
 <td>book(P1, D1, 09:00, end) with a length of a) 14 b) 15 c) 30 d) 31 minutes</td>
-<td>a) and d) REJECTED_​DURATION,<br />
+<td>a) and d) REJECTED_DURATION,<br />
 b) and c) CONFIRMED</td>
 <td>a) and d) empty, no message.<br />
 b) and c) one record, one message</td>
@@ -181,7 +181,7 @@ b) and c) one record, one message</td>
 <td>TC-11</td>
 <td>Empty store</td>
 <td>book(P2, D1, 09:00, end) with a length of a) 14 b) 15 c) 60 d) 61 minutes</td>
-<td>a) and d) REJECTED_​DURATION,<br />
+<td>a) and d) REJECTED_DURATION,<br />
 b) and c) CONFIRMED</td>
 <td>As TC-10</td>
 </tr>
@@ -190,7 +190,7 @@ b) and c) CONFIRMED</td>
 <td>P1 has a) 1 b) 2 appointments with D2, from 11:00</td>
 <td>book(P1, D1, 09:00, 09:30)</td>
 <td>a) CONFIRMED<br />
-b) REJECTED_​ACTIVE_​LIMIT</td>
+b) REJECTED_ACTIVE_LIMIT</td>
 <td>a) one added, one message<br />
 b) unchanged, no message</td>
 </tr>
@@ -199,14 +199,14 @@ b) unchanged, no message</td>
 <td>P2 has a) 3 b) 4 appointments with D2, from 11:00</td>
 <td>book(P2, D1, 09:00, 09:30)</td>
 <td>a) CONFIRMED<br />
-b) REJECTED_​ACTIVE_​LIMIT</td>
+b) REJECTED_ACTIVE_LIMIT</td>
 <td>As TC-12</td>
 </tr>
 <tr class="even">
 <td>TC-14</td>
 <td>Clock fixed at 2026-12-15 10:00. Empty store</td>
 <td>book(P1, D1) for a) 09:59 to 10:29 b) 10:00 to 10:30 c) 10:01 to 10:31</td>
-<td>a) REJECTED_​PAST_​DATE<br />
+<td>a) REJECTED_PAST_DATE<br />
 b) and c) CONFIRMED</td>
 <td>a) empty, no message<br />
 b) and c) one record, one message</td>
@@ -215,30 +215,31 @@ b) and c) one record, one message</td>
 <td>TC-15</td>
 <td>S1, and S2: P1 with D2, 11:00 to 11:30. Clock at a) the default b) 2026-12-15 10:00</td>
 <td>book(P1, D1, 09:00, 09:45). It breaks the limit, the length and the overlap rule</td>
-<td>a) REJECTED_​ACTIVE_​LIMIT<br />
-b) REJECTED_​PAST_​DATE</td>
+<td>a) REJECTED_ACTIVE_LIMIT<br />
+b) REJECTED_PAST_DATE</td>
 <td>Unchanged. No message. The first failing check wins</td>
 </tr>
 <tr class="even">
 <td>TC-16</td>
 <td>Empty store. A clock that fails if it is read</td>
 <td>a) book(P1, D1, 10:00, 10:00)<br />
-b) book(P1, D1, 10:30, 10:00)</td>
-<td>INVALID_​PERIOD for both</td>
+b) book(P1, D1, 10:30, 10:00)<br />
+c) book(P1, D1, 23:45, 00:15 next day)</td>
+<td>INVALID_PERIOD for all three</td>
 <td>Empty, no message, clock never read</td>
 </tr>
 <tr class="odd">
 <td>TC-17</td>
-<td>Empty store. A notifier that always throws Notification​Exception</td>
+<td>Empty store. A notifier that always throws NotificationException</td>
 <td>book(P1, D1, 09:00, 09:30)</td>
-<td>CONFIRMED_​NOTIFICATION_​FAILED, ID A1, isConfirmed() is true</td>
+<td>CONFIRMED_NOTIFICATION_FAILED, ID A1, isConfirmed() is true</td>
 <td>A1 stays stored. Exactly one attempt</td>
 </tr>
 <tr class="even">
 <td>TC-18</td>
 <td>The state after TC-17</td>
 <td>book(P1, D1, 09:00, 09:30) again</td>
-<td>REJECTED_​DOCTOR_​UNAVAILABLE</td>
+<td>REJECTED_DOCTOR_UNAVAILABLE</td>
 <td>Only A1 stored. Still one attempt in total</td>
 </tr>
 <tr class="odd">
@@ -254,9 +255,9 @@ b) book(P1, D1, 10:30, 10:00)</td>
 </tr>
 <tr class="odd">
 <td>TC-20</td>
-<td>A policy map without PRIORITY_​CHRONIC</td>
-<td>Create a Booking​Coordinator</td>
-<td>Illegal​Argument​Exception</td>
+<td>A policy map without PRIORITY_CHRONIC</td>
+<td>Create a BookingCoordinator</td>
+<td>IllegalArgumentException</td>
 <td>No coordinator exists, so no request can arrive</td>
 </tr>
 </tbody>
@@ -274,6 +275,7 @@ A test is useful when a likely mistake makes it fail. The table lists small mist
 | An overlap of one minute is ignored                       | TC-04                     |
 | The doctor is ignored in the overlap search               | TC-05, TC-09 b            |
 | A slot of zero minutes is accepted                        | TC-06 a, TC-16 a          |
+| A booking that crosses midnight is accepted (R-2)        | TC-06 c, TC-16 c          |
 | The limit is checked with \> instead of \>=               | TC-12 b, TC-13 b, TC-15 a |
 | 15 minutes is refused                                     | TC-10 b, TC-11 b          |
 | The duration is checked before the limit                  | TC-15 a                   |
@@ -295,8 +297,8 @@ The Milestone 1 plan asks that both members trace the tests on the model. That r
 
 | **Part**       | **Traced by**                              | **Checked by**                             | **Date and findings**                      |
 |----------------|--------------------------------------------|--------------------------------------------|--------------------------------------------|
-| TC-01 to TC-06 | **\[Team to fill\]** | **\[Team to fill\]** | **\[Team to fill\]** |
-| TC-07 to TC-20 | **\[Team to fill\]** | **\[Team to fill\]** | **\[Team to fill\]** |
+| TC-01 to TC-06 | **Traced by Laven, checked by Zhin, 30 Dec 2026, one finding: TC-16 c added** |
+| TC-07 to TC-20 | **Traced by Laven, checked by Zhin, 31 Dec 2026, one finding: TC-16 c added** |
 
 ## 4.5 Test doubles specification (§7.5)
 
@@ -310,10 +312,10 @@ The coordinator is the subject under test, so it is always real. Only its three 
 |--------------|--------------------------|---------------------------------------------------------------------------------------------------|----------------------------------------------------------------------|
 | Stub         | FixedClinicClock         | now() always returns the date and time given in Arrange                                           | All booking tests except TC-16. TC-14 and TC-15 b set a special time |
 | Dummy        | UnreadableClock          | It only fills the constructor. The test fails if anybody reads it                                 | TC-16                                                                |
-| Fake         | In​Memory​Appointment​Store | A working store that keeps a list. In Sprint 1 it is the same class as the adapter                | TC-01 to TC-19                                                       |
+| Fake         | InMemoryAppointmentStore | A working store that keeps a list. In Sprint 1 it is the same class as the adapter                | TC-01 to TC-19                                                       |
 | Spy          | RecordingSender          | It keeps every message in a list. The test reads the list after Act                               | TC-07 to TC-16 and TC-19                                             |
 | Mock         | Expecting sender         | An alternative to the spy. The expectation is set before Act: “once with this message” or “never” | TC-07 and TC-08, if the team chooses to use a mock tool              |
-| Fault double | FailingSender            | It counts the attempt and then throws the declared Notification​Exception                          | TC-17 and TC-18                                                      |
+| Fault double | FailingSender            | It counts the attempt and then throws the declared NotificationException                          | TC-17 and TC-18                                                      |
 
 **What the notification tests must show:**
 
@@ -328,6 +330,6 @@ The coordinator is the subject under test, so it is always real. Only its three 
 | **Check** | **What is checked**                                                                                                      | **Contract part** |
 |-----------|--------------------------------------------------------------------------------------------------------------------------|-------------------|
 | CT-1      | For 0 to 10 active appointments and 1 to 120 minutes, a decision is returned. It is never null and there is no exception | Q1, Q2            |
-| CT-2      | At or above the active limit, the answer is REJECTED\_​ACTIVE\_​LIMIT, even if the length is also wrong                    | Q3                |
+| CT-2      | At or above the active limit, the answer is REJECTED\_ACTIVE\_LIMIT, even if the length is also wrong                    | Q3                |
 | CT-3      | Below the limit, the lengths 14, 15, maxMinutes and maxMinutes + 1 give refused, allowed, allowed, refused               | Q4, Q5            |
 | CT-4      | The same facts, given twice, get the same decision                                                                       | I3                |
