@@ -23,6 +23,10 @@ Constructed sample data, not real patients: patients **P1** (Standard) and **P2*
 
 **Order of checks in** `BookingCoordinator.book(...)`**:** (1) period validity → `INVALID_PERIOD`; (2) past date → `REJECTED_PAST_DATE`; (3) tier policy → `REJECTED_ACTIVE_LIMIT` or `REJECTED_DURATION`; (4) doctor conflict → `REJECTED_DOCTOR_UNAVAILABLE`; (5) store; (6) notify once. The first failing check decides the outcome.
 
+![Figure 1.1](images/figure-1-1.png)
+
+*Figure 1.1. Use case diagram for the Sprint 1 scope. New in this milestone: the past-date check and the confirmation (R-9, R-10).*
+
 # 2. Deliverable 2.1: Code-Smell Diagnosis & SRP / OCP / LSP Design Model
 
 *Specification mapping: Deliverable 2.1 · Textbook Chapter 5 (§5.1 change pressure, §5.2 SRP, §5.3 OCP, §5.4–5.5 contracts and LSP, §5.7 when to stop)*
@@ -76,6 +80,10 @@ classDiagram
 ```
 
 Figure 2.1. Everything that can change is inside `HospitalAppointmentManager.book(...)`, and `Booking` exposes public mutable fields (filled diamond = composition).
+
+![Figure 2.1](images/figure-2-1.png)
+
+*Figure 2.1. Before: the starter monolith. Everything that can change is inside book(...), and Booking has public mutable fields.*
 
 ### After: Sprint 1 SOLID design
 
@@ -135,6 +143,10 @@ classDiagram
 
 Figure 2.2. Each reason to change now has its own type. Value objects (`BookingRequest`, `TimeSlot`, `Appointment`, `BookingOutcome`, `PolicyFacts`, `ConfirmationMessage`) are immutable records with no behaviour beyond validation and are left out here; the concrete adapters are shown in Figure 3.1. Solid arrow: association injected through the constructor; dashed line with hollow triangle: realizes; solid line with hollow triangle: extends; blue: the only class that writes appointments.
 
+![Figure 2.2](images/figure-2-2.png)
+
+*Figure 2.2. After: the Sprint 1 SOLID design. BookingCoordinator is the only class that adds appointments, and it reaches every collaborator through an interface. Value objects are in Figure 2.4.*
+
 ### Responsibility Allocation Table
 
 | **Responsibility**                                    | **Before (owner)**                              | **After (owner)**                                                                        | **Principle**                   | **Change pressure absorbed** |
@@ -153,6 +165,20 @@ Figure 2.2. Each reason to change now has its own type. Value objects (`BookingR
 | Assemble all objects                                  | `new` calls scattered in `book(...)` and `main` | `HospitalBookingApp` (Composition Root)                                                  | DIP                             | CP-2, CP-3                   |
 
 **OCP check.** Adding a third tier, for example `STAFF`, now needs three edits and none of them touches tested code: one enum constant in `PatientTier`, one new class `StaffPolicy implements BookingPolicy`, and one entry in the policy map in the Composition Root. `BookingCoordinator`, `AvailabilityQuery` and the two existing policies stay closed.
+
+Figure 2.3 shows the effect of the split. The arrows on the left meet in one class. The arrows on the right do not meet, except that BookingCoordinator owns both the order of the checks and the ID counter.
+
+![Figure 2.3](images/figure-2-3.png)
+
+*Figure 2.3. Change impact map. Before, six kinds of request edit one class. After, each request has one owner.*
+
+### Value objects and enumerations
+
+Figure 2.2 leaves out the small types that travel between the classes. Figure 2.4 shows them.
+
+![Figure 2.4](images/figure-2-4.png)
+
+*Figure 2.4. Value objects and enumerations. All are immutable. Yellow names are new values in Sprint 1.*
 
 ## 2.4 Where we stopped abstracting (§5.7)
 
@@ -189,6 +215,10 @@ The team abstracted a point only if it already has two real variants today, or i
 
 **Why the coordinator can rely on this.** `BookingCoordinator` treats every policy the same way: it builds `PolicyFacts`, calls `evaluate` once and maps the decision to an `OutcomeType`. It has no `instanceof` check and no `try/catch` around the call. If any implementation broke the contract, the coordinator would give a wrong outcome or crash, so the contract is what makes polymorphism safe.
 
+![Figure 2.5](images/figure-2-5.png)
+
+*Figure 2.5. Activity diagram for BookingPolicy.evaluate(facts). Every policy follows this order (Q3 to Q5). Only the two limits differ.*
+
 ## 2.6 A concrete LSP violation in our domain and how the contract prevents it (§5.5)
 
 **The tempting subtype.** In Sprint 2 the clinic may ask for a dialysis follow-up tier: "chronic dialysis patients can only book with a nephrology referral, and only before 16:00". A developer could write:
@@ -215,4 +245,12 @@ The team abstracted a point only if it already has two real variants today, or i
 2.  **Facts, not lookups.** Anything a tier needs must arrive inside `PolicyFacts`, computed by the coordinator from injected boundaries. If a referral rule is approved, `PolicyFacts` gains a `hasReferral` field filled in by the coordinator, and time is read only through `ClinicClock`.
 3.  **Closed decision set.** A new kind of refusal (for example `REJECTED_NO_REFERRAL`) is a change to the contract, not to one subtype. It needs a decision note, a new `OutcomeType`, and a new AAA test in the coordinator suite.
 4.  **Contract test every policy must pass.** An abstract AAA test class `BookingPolicyContractTest` runs the same checks against every implementation: no exception and no null for 1–120 minutes and 0–10 active appointments; active limit checked before duration; the same facts given twice return the same decision. `DialysisFollowUpPolicy` fails it on the first case, so it can never be merged into `main`.
+
+![Figure 2.6](images/figure-2-6.png)
+
+*Figure 2.6. The contract and one subtype that breaks it. DialysisFollowUpPolicy compiles, but it is not a valid BookingPolicy.*
+
+![Figure 2.7](images/figure-2-7.png)
+
+*Figure 2.7. Sequence diagram of the LSP violation. The caller and the facts are the same in all three cases, but only the first one keeps the contract.*
 
