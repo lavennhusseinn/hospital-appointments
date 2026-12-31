@@ -4,7 +4,7 @@
 
 ---
 
-## 1. The Starter Monolith (what we inherit)
+## 1. The Starter Monolith (where the project started)
 
 Our domain's starting point is one class, `HospitalAppointmentManager`, plus a plain record class `Booking`. The team has chosen the design-only delivery mode, so the starter is described here by its **structure and behaviour**, not by code. The smell IDs (S1–S7) are used again in §2.
 
@@ -18,7 +18,7 @@ Our domain's starting point is one class, `HospitalAppointmentManager`, plus a p
 | `book(...)` result | Returns only `true` / `false` and prints the same vague "Booking refused." for both the limit failure and the duration failure | S6 |
 | `book(...)` ID creation | Makes the new ID from the list length, `"B" + (size + 1)` | S7 |
 
-### 1.1 Starter class diagram (as-is, showing the smells)
+### 1.1 Starter class diagram (as found, showing the smells)
 
 ```mermaid
 classDiagram
@@ -72,7 +72,7 @@ classDiagram
 
 ---
 
-## 3. UML Class Diagram — Proposed Design (Section 2.6)
+## 3. UML Class Diagram — Current Design (Section 2.6)
 
 ```mermaid
 classDiagram
@@ -262,3 +262,137 @@ When several checks would fail, the receptionist sees the **first** failing reas
 ### 4.4 The availability enquiry (US-02) uses the same objects, read-only
 
 `checkAvailability("D1", start, end)` → `isValidPeriod` (else `INVALID_PERIOD`) → `new TimeSlot(...)` → `hasConflict(...)` → `UNAVAILABLE` or `AVAILABLE`. It does **not** take a patient, does **not** call `TierPolicy`, and does **not** touch the list or `nextNumber` (INV-9). An "available" answer says nothing about whether a particular patient is *eligible* to book (assumption A-6).
+
+## 5. Further Views of the Same Design
+
+The class diagrams above show the classes. The figures in this section look at the same design from other angles. They add no class, rule or layer. The names come from the class diagram in Section 3, the rules R-1 to R-8 and the backlog. Where a diagram needs an extra label, such as a package or interface name, the figure says that it is only a label. Dashed grey parts are deferred. The figures use the sample data of Section 4 (P1, P2, D1, 2026-12-15).
+
+Together with the use case diagram (Figure 2.2 in [01 — Vision & Scope](01-vision-and-scope.md)) and the two class diagrams, they cover all fourteen UML diagram types, plus three common diagrams that are not UML.
+
+| Figure | Diagram type | Question it answers |
+|---|---|---|
+| **2.1** | System context | Who uses the system, and what is outside it? |
+| **2.2** | UML use case | What can the receptionist do, now and later? |
+| **3.1, 3.2** | UML class | Which classes exist, and what does each one hide? |
+| **3.3** | UML object | What does memory look like after two bookings? |
+| **3.4** | UML package | How could the classes be grouped, and who depends on whom? |
+| **3.5** | UML component | Which operations does each part offer or need? |
+| **3.6** | UML composite structure | What is inside the coordinator? |
+| **3.7** | UML deployment | Where would the design run? |
+| **3.8** | UML profile | What do our stereotypes mean? |
+| **3.9 to 3.11** | UML sequence | Who calls whom, in what order? |
+| **3.12** | UML communication | Which objects are linked during a booking? |
+| **3.13** | UML activity | In what order are the rules checked? |
+| **3.14** | UML state machine | What can happen to an appointment over its life? |
+| **3.15** | UML timing | Why can two appointments touch without overlapping? |
+| **3.16** | UML interaction overview | How do an enquiry and a booking fit together? |
+| **3.17** | Data flow (level 1) | Which steps read stored data, and which one writes it? |
+| **3.18** | Entity relationship | What would a database look like, if one is ever needed? |
+
+![Figure 3.1. Starter model. The + on every Booking attribute is the problem: any caller can rewrite a stored booking.](images/figure-3-1.png)
+
+*Figure 3.1. Starter model. The + on every Booking attribute is the problem: any caller can rewrite a stored booking.*
+
+![Figure 3.2. Current design, the baseline for Sprint 1. Selected classes only: constructors, equals/hashCode and trivial accessors are left out where the explanation does not need them (§2.6: "you can trust a diagram for what it shows").](images/figure-3-2.png)
+
+*Figure 3.2. Current design, the baseline for Sprint 1. Selected classes only: constructors, equals/hashCode and trivial accessors are left out where the explanation does not need them (§2.6: "you can trust a diagram for what it shows").*
+
+### 5.1 Structure views
+
+**Object diagram.** The class diagram says what may exist. This one shows what does exist at one moment.
+
+![Figure 3.3. Object diagram. A snapshot after step 4 of the wireframe walkthrough (04 — Wireframes & Plan): two touching appointments for D1 are both stored.](images/figure-3-3.png)
+
+*Figure 3.3. Object diagram. A snapshot after step 4 of the wireframe walkthrough (04 — Wireframes & Plan): two touching appointments for D1 are both stored.*
+
+**Package diagram.** The groups are only a way to read the model. We still do not add a service layer or a repository interface (Section 3.2).
+
+![Figure 3.4. Package diagram. A suggested grouping of the classes in Figure 3.2. It adds no new layer.](images/figure-3-4.png)
+
+*Figure 3.4. Package diagram. A suggested grouping of the classes in Figure 3.2. It adds no new layer.*
+
+**Component diagram.** A half circle is something a part needs. A full circle is something a part offers.
+
+![Figure 3.5. Component diagram. The console view needs two operations, and the coordinator provides both.](images/figure-3-5.png)
+
+*Figure 3.5. Component diagram. The console view needs two operations, and the coordinator provides both.*
+
+**Composite structure diagram.** This opens the coordinator box of Figure 3.2. An enquiry cannot reach the tier policy or the ID counter, which supports INV-9.
+
+![Figure 3.6. Composite structure diagram. The inside of the coordinator. The booking port reaches the policy and the list, while the enquiry port reaches only the list.](images/figure-3-6.png)
+
+*Figure 3.6. Composite structure diagram. The inside of the coordinator. The booking port reaches the policy and the list, while the enquiry port reaches only the list.*
+
+**Deployment diagram.** This follows constraint C-4: one coordinator, one process.
+
+![Figure 3.7. Deployment diagram. The whole system is one process on one computer. The dashed node only appears if the DN-01 revisit trigger fires.](images/figure-3-7.png)
+
+*Figure 3.7. Deployment diagram. The whole system is one process on one computer. The dashed node only appears if the DN-01 revisit trigger fires.*
+
+**Profile diagram.** Figure 3.2 marks classes with «boundary», «immutable» and «value object». This diagram defines those three words. «enumeration» is already part of UML.
+
+![Figure 3.8. Profile diagram. The stereotypes used in this report and the UML elements they extend.](images/figure-3-8.png)
+
+*Figure 3.8. Profile diagram. The stereotypes used in this report and the UML elements they extend.*
+
+### 5.2 Behaviour views
+
+**Sequence diagrams.** Figures 3.9 and 3.10 draw the two scenario tables of Section 4. Figure 3.11 draws the enquiry of Section 4.4.
+
+![Figure 3.9. Sequence diagram for Scenario 1 (Section 4.1). P1 books D1 for [09:00, 09:30) and A1 is stored.](images/figure-3-9.png)
+
+*Figure 3.9. Sequence diagram for Scenario 1 (Section 4.1). P1 books D1 for [09:00, 09:30) and A1 is stored.*
+
+In Figure 3.10 the coordinator never reaches the step that creates an appointment, so A1 stays the only stored record and the next ID is still A2.
+
+![Figure 3.10. Sequence diagram for Scenario 2 (Section 4.2). The overlapping request is refused and nothing is stored.](images/figure-3-10.png)
+
+*Figure 3.10. Sequence diagram for Scenario 2 (Section 4.2). The overlapping request is refused and nothing is stored.*
+
+![Figure 3.11. Sequence diagram for the availability enquiry (US-02). The three results of AvailabilityResult appear as alternatives. No branch adds, changes or removes an appointment.](images/figure-3-11.png)
+
+*Figure 3.11. Sequence diagram for the availability enquiry (US-02). The three results of AvailabilityResult appear as alternatives. No branch adds, changes or removes an appointment.*
+
+**Communication diagram.** The numbers give the order. The lines show which objects know each other.
+
+![Figure 3.12. Communication diagram. The same booking as Figure 3.9, drawn to show who is linked to whom.](images/figure-3-12.png)
+
+*Figure 3.12. Communication diagram. The same booking as Figure 3.9, drawn to show who is linked to whom.*
+
+**Activity diagram.** Each column is the part that is responsible for the step.
+
+![Figure 3.13. Activity diagram for book(...). The order of the three checks is the confirmed design rule in Section 4.3: the first failure is the one shown.](images/figure-3-13.png)
+
+*Figure 3.13. Activity diagram for book(...). The order of the three checks is the confirmed design rule in Section 4.3: the first failure is the one shown.*
+
+**State machine diagram.** Every stored appointment counts as active today, so only one state is in the current model. The three later states come from the deferred column of the scope table ([01 — Vision & Scope](01-vision-and-scope.md), Section 2).
+
+![Figure 3.14. State machine diagram for an appointment. Only Active exists today (assumption A-1). The dashed part is a proposal for US-04 and later.](images/figure-3-14.png)
+
+*Figure 3.14. State machine diagram for an appointment. Only Active exists today (assumption A-1). The dashed part is a proposal for US-04 and later.*
+
+**Timing diagram.** The blue line is the state of D1. A1 ends and A2 starts at the same minute, and the doctor stays busy without any overlap (R-6, AQ-03).
+
+![Figure 3.15. Timing diagram for doctor D1 on 2026-12-15. It shows why [start, end) lets two appointments touch at 09:30.](images/figure-3-15.png)
+
+*Figure 3.15. Timing diagram for doctor D1 on 2026-12-15. It shows why [start, end) lets two appointments touch at 09:30.*
+
+**Interaction overview diagram.** This joins the sequence diagrams into one phone call.
+
+![Figure 3.16. Interaction overview diagram. A normal phone call: enquire first, then book. Each frame refers to a sequence diagram above.](images/figure-3-16.png)
+
+*Figure 3.16. Interaction overview diagram. A normal phone call: enquire first, then book. Each frame refers to a sequence diagram above.*
+
+### 5.3 Supporting views (not UML)
+
+**Data flow diagram.** This shows what moves between the steps, not which class does the work.
+
+![Figure 3.17. Data flow diagram, level 1. It opens the single process of Figure 2.1. Only process 3 writes to the store.](images/figure-3-17.png)
+
+*Figure 3.17. Data flow diagram, level 1. It opens the single process of Figure 2.1. Only process 3 writes to the store.*
+
+**Entity relationship diagram.** This is not part of the current design. DN-01 keeps appointments in memory. The diagram shows that the model could move to tables without changing its ideas.
+
+![Figure 3.18. Entity relationship diagram. A logical view for later: it becomes relevant only if the DN-01 trigger (appointments must survive a restart) fires.](images/figure-3-18.png)
+
+*Figure 3.18. Entity relationship diagram. A logical view for later: it becomes relevant only if the DN-01 trigger (appointments must survive a restart) fires.*

@@ -39,6 +39,10 @@ The views below are **proposed low-fidelity sketches**. They are not screenshots
 | Action | **Book consultation** → `AppointmentCoordinator.book(...)` |
 | Scope note | Controlled demo. Records last only for this session (DN-01) |
 
+![Figure 5.1. Wireframe View A. Submit a booking request.](images/figure-5-1.png)
+
+*Figure 5.1. Wireframe View A. Submit a booking request.*
+
 ### View B — Request Outcome: Confirmation / Rejection (US-01)
 
 ```
@@ -76,6 +80,10 @@ The views below are **proposed low-fidelity sketches**. They are not screenshots
 
 > **Sketch vs. backlog check:** View B shows **separate** messages for the limit and duration failures. The starter printed one vague "Booking refused". This difference is new work, and `OutcomeType` in doc 02 is designed to support it. We record it rather than hiding it.
 
+![Figure 5.2. Wireframe View B. The same view after a confirmed request and after a refused one.](images/figure-5-2.png)
+
+*Figure 5.2. Wireframe View B. The same view after a confirmed request and after a refused one.*
+
 ### View C — Read-Only Availability Enquiry (US-02, Sprint 1 slice)
 
 ```
@@ -105,6 +113,10 @@ The views below are **proposed low-fidelity sketches**. They are not screenshots
 | Result | `AVAILABLE` / `UNAVAILABLE` / `INVALID_PERIOD` (AQ-01…AQ-05) |
 | Explanation | "This check did not create or hold an appointment" (R-8, A-6) |
 | Book this slot → | Only *navigates* to View A with the fields pre-filled. The receptionist must still press **Book** |
+
+![Figure 5.3. Wireframe View C. The read-only availability enquiry.](images/figure-5-3.png)
+
+*Figure 5.3. Wireframe View C. The read-only availability enquiry.*
 
 ### Walkthrough of the sketches against stored state (§4.2)
 
@@ -173,3 +185,69 @@ Reserved for coordination, integration and administration (stand-ups, board upda
 | RK-2 | AAA specifications and the UML model drift apart while both are edited | Medium | Medium | Do the 30-minute pairing session before T3 starts, and re-run the desk-check after any model change | Laven |
 | RK-3 | A new policy question (e.g. unknown doctor IDs) appears during the sprint | Low | Medium | Record it as an open question on the US-02 card and pay for it from the 3-hour buffer, not by cutting review. If the buffer is already spent, reduce polishing of wireframe Views A and B before cutting T3 or T5 | Laven |
 | RK-4 | Wireframe View C, acceptance examples AQ-01…AQ-05 and the UML model disagree | Low | Medium | Stop and settle the difference before continuing, as the replan rules say | Zhin |
+
+## 3. UI/UX Design Proposal
+
+This section shows how Views A, B and C could look as a finished application. It is a proposal, not a screenshot of a working program. The scope has not changed: a web or mobile interface is still deferred ([01 — Vision & Scope](01-vision-and-scope.md), Section 2), and Sprint 1 still delivers the design of US-02 with a thin console view. The design uses the same fields, rules and messages as the wireframes, so the domain model does not need to change for it.
+
+### 3.1 What similar systems do
+
+We looked at the public documentation of four systems that handle appointments (read on 31 December 2026) and compared one idea from each with our design.
+
+| System | What its documentation shows | What it means for our design |
+|---|---|---|
+| [Bahmni](https://bahmni.atlassian.net/wiki/x/M4A8C), hospital system | Staff choose patient, service, date, time and provider. An overlapping booking for the same patient gives a warning, and staff may ignore it. Statuses are Scheduled, Checked-in, Completed, Missed and Cancelled | A doctor overlap is refused in our system, not only warned about (R-6). Overlap for one patient is still our open question A-4, and a warning is one possible answer. The statuses support the later states in Figure 3.14 |
+| [OpenMRS](https://openmrs.atlassian.net/wiki/spaces/docs/pages/25475777/Appointment+Scheduling+Module), medical record system | Separate screens for provider schedules, managing appointments and daily appointments | The day schedule is a separate screen. It stays deferred, because it needs doctor working hours (A-3) |
+| [NHS App](https://www.nhs.uk/nhs-app/help/appointments/book-gp-appointment/), patient app | The path is Appointments, Book an appointment, Check for available appointments | Checking comes before booking. Our first screen is the availability check (US-02) |
+| [Zocdoc](https://www.zocdoc.com/about/how-it-works/), patient booking site | Patients see real-time availability, book at once, then get an email and reminders | The outcome appears at once with its details. Reminders stay deferred ([01 — Vision & Scope](01-vision-and-scope.md), Section 2) |
+
+### 3.2 Screen flow
+
+![Figure 5.4. Screen flow. Solid screens use the current design. Dashed screens wait for US-03 and US-04.](images/figure-5-4.png)
+
+*Figure 5.4. Screen flow. Solid screens use the current design. Dashed screens wait for US-03 and US-04.*
+
+### 3.3 Screens for the current stories (US-01, US-02)
+
+![Figure 5.5. Availability check (View C, US-02). The result says that nothing was booked or held.](images/screen-1.png)
+
+*Figure 5.5. Availability check (View C, US-02). The result says that nothing was booked or held.*
+
+![Figure 5.6. Booking form (View A, US-01). The tier, the active count and the allowed length are shown, never typed.](images/screen-2.png)
+
+*Figure 5.6. Booking form (View A, US-01). The tier, the active count and the allowed length are shown, never typed.*
+
+![Figure 5.7. Outcome messages (View B). There is one message for each OutcomeType, plus a field message for badly typed input.](images/screen-3.png)
+
+*Figure 5.7. Outcome messages (View B). There is one message for each OutcomeType, plus a field message for badly typed input.*
+
+![Figure 5.8. The same three steps on a phone or small tablet, still used by the receptionist.](images/screen-6.png)
+
+*Figure 5.8. The same three steps on a phone or small tablet, still used by the receptionist.*
+
+### 3.4 Screens for later stories
+
+These two screens are ideas for the backlog. They are not part of Sprint 1. Appointments A3 and A4 are constructed examples.
+
+![Figure 5.9. Day schedule (deferred calendar view). It needs doctor working hours first (A-3).](images/screen-4.png)
+
+*Figure 5.9. Day schedule (deferred calendar view). It needs doctor working hours first (A-3).*
+
+![Figure 5.10. A patient's active appointments (US-03) and cancelling one (US-04). Cancelling asks for confirmation and says what will change.](images/screen-5.png)
+
+*Figure 5.10. A patient's active appointments (US-03) and cancelling one (US-04). Cancelling asks for confirmation and says what will change.*
+
+### 3.5 Design choices and the rules behind them
+
+| Choice | Reason |
+|---|---|
+| Check and book are two separate screens | A check must never look like a booking (R-8, INV-9) |
+| "Book this slot" only fills in the form | AVAILABLE is a snapshot, not a hold (A-6). The receptionist must still press Book consultation |
+| The end time is explained next to the field | [start, end) is easy to misread. The text says when the next patient can start (C-2) |
+| Patient and doctor are chosen from a list | Only P1 to P4 and D1 to D3 exist (A-2). A list also prevents typing mistakes |
+| Every refusal gives one reason and a next step | The first failing check is shown ([02 — Initial Domain Model](02-initial-domain-model.md), Section 4.3), and the entries stay in the form |
+| Period and typing errors appear at the field | The receptionist sees what to correct. Badly typed text never reaches the coordinator (DN-02) |
+| Results use a symbol and words as well as colour | The result is still clear to someone who cannot tell red from green |
+| Text contrast is at least 4.5 to 1 | Body text, buttons and messages were checked against this common accessibility minimum (WCAG level AA) |
+
+If a web interface is ever selected, field-level error messages are a listed revisit trigger for DN-02. The team would then review that decision before building these screens.

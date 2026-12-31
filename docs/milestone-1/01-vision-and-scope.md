@@ -108,3 +108,19 @@ What the vision deliberately does **not** promise: a full hospital information s
 | Time slot [start, end) | A period that includes its start time but not its end time, so 09:00–09:30 and 09:30–10:00 do not overlap |
 | Tier | The patient category (Standard or Priority/Chronic) that decides the active-appointment limit and the maximum slot length |
 | Availability enquiry | A read-only question "is this doctor free for this slot?" that never creates, changes or removes an appointment |
+
+## 6. System Context and Use Cases
+
+These two diagrams put the scope table into pictures. Figure 2.1 shows who talks to the system and what stays outside it. Figure 2.2 shows what the receptionist can do now and what waits in the backlog.
+
+![Figure 2.1. System context diagram. One actor, one system, one source of sample data. Grey dashed parts are outside the milestone boundary.](images/figure-2-1.png)
+
+*Figure 2.1. System context diagram. One actor, one system, one source of sample data. Grey dashed parts are outside the milestone boundary.*
+
+The patient never uses the system directly. The receptionist asks on the patient's behalf, which is why the receptionist is the only actor in Figure 2.2.
+
+![Figure 2.2. Use case diagram. Solid ovals are designed now (US-01, US-02). Dashed ovals are backlog items US-03 to US-05.](images/figure-2-2.png)
+
+*Figure 2.2. Use case diagram. Solid ovals are designed now (US-01, US-02). Dashed ovals are backlog items US-03 to US-05.*
+
+Checking availability includes the period check and the conflict check, but not the tier check. This matches Section 4.4 of [02 — Initial Domain Model](02-initial-domain-model.md): an enquiry takes no patient, so it cannot say whether a patient is allowed to book.
