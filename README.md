@@ -21,10 +21,10 @@
 
 | # | Document | Contents |
 |---|---|---|
-| 1.1 | [01 — Vision & Scope](docs/milestone-1/01-vision-and-scope.md) | Vision statement, scope boundary table, constraints vs assumptions, Decision Notes DN-01 & DN-02 |
-| 1.2 | [02 — Initial Domain Model](docs/milestone-1/02-initial-domain-model.md) | Starter smell diagnosis S1–S7, invariants INV-1…9 with owners, Mermaid UML class diagram, valid and conflicting scenario traces |
+| 1.1 | [01 — Vision & Scope](docs/milestone-1/01-vision-and-scope.md) | Vision statement, scope boundary table, constraints vs assumptions, Decision Notes DN-01 & DN-02 | system context and use cases
+| 1.2 | [02 — Initial Domain Model](docs/milestone-1/02-initial-domain-model.md) | Starter smell diagnosis S1–S7, invariants INV-1…9 with owners, Mermaid UML class diagram, valid and conflicting scenario traces | further UML views
 | 1.3 | [03 — Backlog & Acceptance](docs/milestone-1/03-backlog-and-acceptance.md) | 3 epics, 6-item ordered backlog, INVEST check, US-02 Story Card (C.2), AQ-01…AQ-05 (C.3), AAA test specification |
-| 1.4 | [04 — Wireframes & Plan](docs/milestone-1/04-wireframes-and-plan.md) | Views A, B, C, the sketch walkthrough, capacity-aware Sprint 1 plan (C.6) |
+| 1.4 | [04 — Wireframes & Plan](docs/milestone-1/04-wireframes-and-plan.md) | Views A, B, C, the sketch walkthrough, capacity-aware Sprint 1 plan (C.6) | UI/UX proposal
 | 1.5 | [05 — Team Agreements & DoD](docs/milestone-1/05-team-agreements-and-dod.md) | Definition of Done (C.4), team agreement & Kanban WIP policy (C.7), PR review evidence (C.8), repository gate |
 | — | [06 — Walkthrough script](docs/milestone-1/06-walkthrough-script.md) | Speaking order for the in-class walkthrough |
 
