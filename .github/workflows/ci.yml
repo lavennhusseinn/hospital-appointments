@@ -1,0 +1,17 @@
+name: milestone-1-check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the revision under test
+        uses: actions/checkout@v4
+
+      - name: Run the Milestone 1 repository gate
+        run: bash scripts/check.sh
