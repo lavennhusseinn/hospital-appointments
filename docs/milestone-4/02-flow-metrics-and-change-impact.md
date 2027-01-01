@@ -205,7 +205,7 @@ The figures below add no class and no rule. Together with the other figures they
 
 ![Figure 3.11](images/figure-3-11.png)
 
-*Figure 3.11. Composite structure diagram: the inside of the gate. One incoming port, three outgoing ports, no stored state.*
+*Figure 3.11. Composite structure diagram: the inside of the gate. One incoming port, three outgoing ports, no stored state. The gate offers two operations, and the coordinator calls them at different points of book(request): isOpenFor(tier) asks ReferralFlag (check 4 of Figure 3.6), and check(...) asks DoctorDirectory and ApprovalRegister (check 6). The tier policy (check 5) runs between them, so a patient over the referral limits is refused before the register is read.*
 
 ![Figure 3.12](images/figure-3-12.png)
 
