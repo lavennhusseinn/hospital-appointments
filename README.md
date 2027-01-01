@@ -193,3 +193,16 @@ The script checks that every required file and heading exists, that the Mermaid 
 | 2.3 | Simulated TDD and AAA tests | [03](docs/milestone-2/03-tdd-and-test-doubles.md) |
 | 2.4 | Sprint 1 review and retrospective | [04](docs/milestone-2/04-sprint-1-retrospective.md) |
 | — | UI/UX design | [05](docs/milestone-2/05-ui-ux-design.md) |
+
+
+## Milestone 3 deliverables
+
+| # | Deliverable | File |
+|---|---|---|
+| — | Sprint 2 overview | [00](docs/milestone-3/00-sprint-2-overview.md) |
+| 3.1 | Adapter, Decorator, declined pattern | [01](docs/milestone-3/01-adapter-and-creational-patterns.md) |
+| 3.2 | Strategy vs State, transition table | [02](docs/milestone-3/02-strategy-and-state-models.md) |
+| 3.3 | Four-layer packages, dependency matrix | [03](docs/milestone-3/03-layered-package-architecture.md) |
+| 3.4 | ADR-001 | [ADR-001](docs/ADR-001-layered-architecture.md) |
+| 3.4 | Sprint 2 review and retrospective | [04](docs/milestone-3/04-sprint-2-retrospective.md) |
+| — | UI/UX design | [05](docs/milestone-3/05-ui-ux-design.md) |
