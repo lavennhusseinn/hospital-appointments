@@ -182,3 +182,14 @@ The script checks that every required file and heading exists, that the Mermaid 
 - Design only: no running booking program yet. The CI gate checks document **structure**, not that the model is correct.
 - In-memory, single-coordinator, single-receptionist scope (DN-01). Synthetic patients and doctors only.
 - Not a full hospital information system. Wards, billing, pharmacy, lab and EHR are deliberately deferred (doc 01 §2).
+
+
+## Milestone 2 deliverables
+
+| # | Deliverable | File |
+|---|---|---|
+| 2.1 | Smells, SRP/OCP/LSP model | [01](docs/milestone-2/01-smells-and-solid-model.md) |
+| 2.2 | ISP, DIP, Composition Root | [02](docs/milestone-2/02-interfaces-and-dip.md) |
+| 2.3 | Simulated TDD and AAA tests | [03](docs/milestone-2/03-tdd-and-test-doubles.md) |
+| 2.4 | Sprint 1 review and retrospective | [04](docs/milestone-2/04-sprint-1-retrospective.md) |
+| — | UI/UX design | [05](docs/milestone-2/05-ui-ux-design.md) |

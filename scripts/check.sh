@@ -89,6 +89,30 @@ require_heading "$f" "## 2. Team Agreement"
 require_heading "$f" "**WIP limit:**"
 require_heading "$f" "## 3. Pull Request Review Evidence"
 
+echo "== Milestone 2 deliverables =="
+D2="docs/milestone-2"
+for f in "$D2/01-smells-and-solid-model.md" "$D2/02-interfaces-and-dip.md" \
+         "$D2/03-tdd-and-test-doubles.md" "$D2/04-sprint-1-retrospective.md"; do
+  require_file "$f"
+done
+require_heading "$D2/01-smells-and-solid-model.md" "## 2.1 Change-pressure analysis"
+require_heading "$D2/01-smells-and-solid-model.md" "Responsibility Allocation Table"
+require_heading "$D2/01-smells-and-solid-model.md" "## 2.5 Behavioural contract"
+require_heading "$D2/02-interfaces-and-dip.md" "## 3.2 The fat interface we rejected"
+require_heading "$D2/02-interfaces-and-dip.md" "## 3.4 Failure policy"
+require_heading "$D2/02-interfaces-and-dip.md" "## 3.5 Composition Root"
+require_heading "$D2/03-tdd-and-test-doubles.md" "## 4.2 Episode 1"
+require_heading "$D2/03-tdd-and-test-doubles.md" "## 4.3 Episode 2"
+require_count   "$D2/03-tdd-and-test-doubles.md" "TC-" 10
+require_heading "$D2/03-tdd-and-test-doubles.md" "## 4.5 Test doubles"
+require_heading "$D2/04-sprint-1-retrospective.md" "Pull request review records"
+require_heading "$D2/04-sprint-1-retrospective.md" "retrospective"
+for img in $(grep -rhoE 'images/[a-z0-9-]+\.png' "$D2" | sort -u); do
+  [[ -f "$D2/$img" ]] || fail "missing picture $D2/$img"
+done
+left2=$(grep -rnE 'Team to fill|\[Fill\]|Team to confirm' "$D2" || true)
+if [[ -n "$left2" ]]; then echo "$left2"; fail "Milestone 2 still has team fields to fill"; else pass "no unfilled Milestone 2 fields"; fi
+
 echo "== No unfilled placeholders (Appendix C.1) =="
 # The literal phrase {{placeholder}} is allowed where the docs talk about the rule itself.
 left=$(grep -rnE '\{\{[^}]*\}\}' README.md "$DOCS" | grep -vF '{{placeholder}}' || true)
@@ -101,7 +125,7 @@ fi
 
 echo
 if (( failures > 0 )); then
-  echo "Milestone 1 checks FAILED: $failures problem(s)."
+  echo "Repository checks FAILED: $failures problem(s)."
   exit 1
 fi
-echo "All Milestone 1 checks passed."
+echo "All repository checks passed."

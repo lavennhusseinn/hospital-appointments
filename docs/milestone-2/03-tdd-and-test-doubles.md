@@ -297,8 +297,8 @@ The Milestone 1 plan asks that both members trace the tests on the model. That r
 
 | **Part**       | **Traced by**                              | **Checked by**                             | **Date and findings**                      |
 |----------------|--------------------------------------------|--------------------------------------------|--------------------------------------------|
-| TC-01 to TC-06 | **Traced by Laven, checked by Zhin, 30 Dec 2026, one finding: TC-16 c added** |
-| TC-07 to TC-20 | **Traced by Laven, checked by Zhin, 31 Dec 2026, one finding: TC-16 c added** |
+| TC-01 to TC-06 | Laven | Zhin | 30 Dec 2026, one finding: TC-16 c added |
+| TC-07 to TC-20 | Laven | Zhin | 31 Dec 2026, one finding: TC-16 c added |
 
 ## 4.5 Test doubles specification (§7.5)
 
