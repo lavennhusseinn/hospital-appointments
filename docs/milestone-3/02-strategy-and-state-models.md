@@ -55,7 +55,7 @@ Every current state is crossed with every operation: 5 × 4 = 20 rows, plus crea
 | **\#** | **Current state** | **Operation**   | **Guard**            | **Result state or rejection**                 | **Side effect**            | **Test**     |
 |--------|-------------------|-----------------|----------------------|-----------------------------------------------|----------------------------|--------------|
 | 0      | (none)            | book(...)       | all 5 checks pass    | CONFIRMED                                     | stored, one confirmation   | TC-07        |
-| 1      | CONFIRMED         | checkIn(now)    | 08:30 ≤ now \< 09:30 | CHECKED_IN                                    | save                       | ST-04        |
+| 1      | CONFIRMED         | checkIn(now)    | 08:30 ≤ now \< 09:30 | CHECKED_IN                                    | save                       | ST-04, ST-23 |
 | 2      | CONFIRMED         | checkIn(now)    | now \< 08:30         | REJECTED_TOO_EARLY · stays CONFIRMED          | none                       | ST-05        |
 | 3      | CONFIRMED         | checkIn(now)    | now ≥ 09:30          | REJECTED_TOO_LATE · stays CONFIRMED           | none                       | ST-06        |
 | 4      | CONFIRMED         | complete(now)   | any                  | REJECTED_ILLEGAL_TRANSITION · stays CONFIRMED | none                       | ST-08        |
@@ -128,6 +128,7 @@ Common Arrange: appointment A1 for P1 (Standard) with D1, slot \[09:00, 09:30) o
 | ST-20  | RecordingSender and save spy                  | every rejected case above                    | save 0 times; 0 messages                                              |
 | ST-21  | A1 CHECKED_IN                                 | checkIn("A1")                                | REJECTED_ILLEGAL_TRANSITION                                           |
 | ST-22  | A1 CHECKED_IN; clock 09:40                    | markNoShow("A1")                             | REJECTED_ILLEGAL_TRANSITION (a checked-in patient is never a no-show) |
+| ST-23  | clock 09:29 (last minute before the end)       | checkIn("A1")                                | DONE; status CHECKED_IN (the window closes at 09:30, not earlier)     |
 
 ## 3.6 Observer and Command: working-knowledge evaluation (§9.4, 9.5)
 
