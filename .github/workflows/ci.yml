@@ -1,4 +1,4 @@
-name: milestone-1-check
+name: repository-check
 
 on:
   push:
@@ -13,5 +13,11 @@ jobs:
       - name: Check out the revision under test
         uses: actions/checkout@v4
 
-      - name: Run the Milestone 1 repository gate
+      - name: Run the repository gate (Milestones 1 to 3)
         run: bash scripts/check.sh
+
+      - name: Check package dependency directions (Milestone 3)
+        run: bash scripts/check-layers.sh
+
+      - name: Prove the layer check passes and fails as intended (LC-01 to LC-06)
+        run: bash scripts/test-check-layers.sh
