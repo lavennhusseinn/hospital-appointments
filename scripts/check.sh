@@ -113,6 +113,37 @@ done
 left2=$(grep -rnE 'Team to fill|\[Fill\]|Team to confirm' "$D2" || true)
 if [[ -n "$left2" ]]; then echo "$left2"; fail "Milestone 2 still has team fields to fill"; else pass "no unfilled Milestone 2 fields"; fi
 
+echo "== Milestone 3 deliverables =="
+D3="docs/milestone-3"
+ADR="docs/ADR-001-layered-architecture.md"
+for f in "$D3/01-adapter-and-creational-patterns.md" "$D3/02-strategy-and-state-models.md" \
+         "$D3/03-layered-package-architecture.md" "$D3/04-sprint-2-retrospective.md" "$ADR" \
+         scripts/check-layers.sh scripts/test-check-layers.sh; do
+  require_file "$f"
+done
+require_heading "$D3/01-adapter-and-creational-patterns.md" "## 2.3 Adapter Translation & Failure Contract Table"
+require_heading "$D3/01-adapter-and-creational-patterns.md" "## 2.5 Declined patterns"
+require_heading "$D3/02-strategy-and-state-models.md" "## 3.1 Variation pressure analysis"
+require_heading "$D3/02-strategy-and-state-models.md" "## 3.3 Complete State Transition Table"
+require_count   "$D3/02-strategy-and-state-models.md" "ST-" 10
+require_heading "$D3/02-strategy-and-state-models.md" "## 3.6 Observer and Command"
+require_heading "$D3/03-layered-package-architecture.md" "## 4.2 Permitted-Dependency Matrix"
+require_heading "$D3/03-layered-package-architecture.md" "## 4.3 Package principles"
+require_heading "$D3/03-layered-package-architecture.md" "## 4.6 Entities, value objects and the Repository contract"
+for h in "## 5.1 Context" "## 5.2 Decision" "## 5.3 Alternatives considered" "## 5.4 Consequences" "## 5.5 Verification"; do
+  require_heading "$ADR" "$h"
+done
+require_heading "$D3/04-sprint-2-retrospective.md" "## 6.3 Pull request review records"
+require_heading "$D3/04-sprint-2-retrospective.md" "## 6.4 Sprint 2 retrospective"
+for img in $(grep -rhoE 'images/[a-z0-9-]+\.png' "$D3" | sort -u); do
+  [[ -f "$D3/$img" ]] || fail "missing picture $D3/$img"
+done
+for img in $(grep -hoE 'milestone-3/images/[a-z0-9-]+\.png' "$ADR" | sort -u); do
+  [[ -f "docs/$img" ]] || fail "missing picture docs/$img"
+done
+left3=$(grep -rniE 'team to fill|\[fill\]|done / not done' "$D3" "$ADR" || true)
+if [[ -n "$left3" ]]; then echo "$left3"; fail "Milestone 3 still has team fields to fill"; else pass "no unfilled Milestone 3 fields"; fi
+
 echo "== No unfilled placeholders (Appendix C.1) =="
 # The literal phrase {{placeholder}} is allowed where the docs talk about the rule itself.
 left=$(grep -rnE '\{\{[^}]*\}\}' README.md "$DOCS" | grep -vF '{{placeholder}}' || true)
