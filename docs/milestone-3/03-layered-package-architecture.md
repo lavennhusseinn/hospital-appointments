@@ -39,7 +39,7 @@ Every class and interface belongs to exactly one of four packages. The Compositi
 
 | **from ↓ may import →**   | **ui**    | **application** | **domain**                                                     | **infrastructure** |
 |---------------------------|-----------|-----------------|----------------------------------------------------------------|--------------------|
-| ui                        | —         | allowed         | allowed: result values only (OutcomeType, AppointmentStatus …) | forbidden          |
+| ui                        | —         | allowed         | allowed: result values only (OutcomeType, AppointmentStatus …); never domain.port or domain.policy | forbidden          |
 | application               | forbidden | —               | allowed                                                        | forbidden          |
 | domain                    | forbidden | forbidden       | — (only java.\* and its own sub-packages)                      | forbidden          |
 | infrastructure            | forbidden | forbidden       | allowed (to implement ports)                                   | —                  |
@@ -88,7 +88,7 @@ set -u
 ROOT="${1:-src/main/java/hospital}"
 [ -d "$ROOT" ] || { echo "check-layers: no source yet (design-only), skipped"; exit 0; }
 declare -A FORBID=(
-  [ui]="hospital.infrastructure"
+  [ui]="hospital.infrastructure hospital.domain.port hospital.domain.policy"
   [application]="hospital.ui hospital.infrastructure"
   [domain]="hospital.ui hospital.application hospital.infrastructure"
   [infrastructure]="hospital.ui hospital.application"
@@ -105,7 +105,7 @@ echo "check-layers: $fail forbidden import(s)"
 [ "$fail" -eq 0 ]
 ```
 
-In `.github/workflows/ci.yml` (renamed from `ci` in pull request 5) the job runs three steps: `bash scripts/check.sh`, `bash scripts/check-layers.sh`, and `bash scripts/test-check-layers.sh`. The last one runs LC-01 to LC-06 against the fixtures, so every pull request also proves that the layer check can fail. A red result blocks the merge. The script takes an optional folder, which the fixture tests use; with no argument it checks `src/main/java/hospital`.
+In `.github/workflows/ci.yml` (renamed from `ci` in pull request 5) the job runs three steps: `bash scripts/check.sh`, `bash scripts/check-layers.sh`, and `bash scripts/test-check-layers.sh`. The last one runs LC-01 to LC-07 against the fixtures, so every pull request also proves that the layer check can fail. A red result blocks the merge. The script takes an optional folder, which the fixture tests use; with no argument it checks `src/main/java/hospital`.
 
 ![Figure 4.7](images/figure-4-7.png)
 
@@ -119,6 +119,7 @@ In `.github/workflows/ci.yml` (renamed from `ci` in pull request 5) the job runs
 | LC-04  | fixture: infrastructure adapter imports hospital.domain.port.PatientDirectory             | run                 | exit 0 (allowed by the matrix)                                  |
 | LC-05  | fixture: ui imports hospital.domain.model.OutcomeType                                     | run                 | exit 0 (allowed: result value)                                  |
 | LC-06  | fixture with two forbidden imports                                                        | run                 | exit 1; count = 2 (every break is reported, not only the first) |
+| LC-07  | fixture: ui/ConsoleView.java imports hospital.domain.port.AppointmentStore                  | run                 | exit 1; "ui -> domain.port" (a screen goes through the application layer) |
 
 > The fixtures are small files kept under scripts/fixtures/ and used only to prove that the gate can fail. This closes the Milestone 1 and 2 action "prove that the gate can fail".
 
