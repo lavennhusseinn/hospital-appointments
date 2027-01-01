@@ -5,7 +5,7 @@ set -u
 ROOT="${1:-src/main/java/hospital}"
 [ -d "$ROOT" ] || { echo "check-layers: no source yet (design-only), skipped"; exit 0; }
 declare -A FORBID=(
-  [ui]="hospital.infrastructure"
+  [ui]="hospital.infrastructure hospital.domain.port hospital.domain.policy"
   [application]="hospital.ui hospital.infrastructure"
   [domain]="hospital.ui hospital.application hospital.infrastructure"
   [infrastructure]="hospital.ui hospital.application"
