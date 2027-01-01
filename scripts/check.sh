@@ -144,6 +144,43 @@ done
 left3=$(grep -rniE 'team to fill|\[fill\]|done / not done' "$D3" "$ADR" || true)
 if [[ -n "$left3" ]]; then echo "$left3"; fail "Milestone 3 still has team fields to fill"; else pass "no unfilled Milestone 3 fields"; fi
 
+echo "== Milestone 4 deliverables =="
+D4="docs/milestone-4"
+ADR2="docs/ADR-002-injected-change-and-flag.md"
+for f in "$D4/00-sprint-3-overview.md" "$D4/01-legacy-characterisation-and-seam.md" \
+         "$D4/02-flow-metrics-and-change-impact.md" "$D4/03-boundary-tests-flag-and-cicd.md" \
+         "$D4/04-sprint-3-retrospective.md" "$D4/05-ui-ux-design.md" "$ADR2" \
+         scripts/fixtures/lc-08/hospital/application/BookingCoordinator.java; do
+  require_file "$f"
+done
+require_heading "$D4/01-legacy-characterisation-and-seam.md" "## 2.4 Characterisation test table"
+require_count   "$D4/01-legacy-characterisation-and-seam.md" "CH-" 6
+require_heading "$D4/01-legacy-characterisation-and-seam.md" "## 2.5 Suspected Defect log"
+require_heading "$D4/01-legacy-characterisation-and-seam.md" "## 2.3 Seam design"
+require_heading "$D4/01-legacy-characterisation-and-seam.md" "## 2.6 Step-by-step refactoring sequence"
+require_heading "$D4/02-flow-metrics-and-change-impact.md" "## 3.1 Measurement contract"
+require_heading "$D4/02-flow-metrics-and-change-impact.md" "## 3.3 How velocity and commit counts can be misused"
+require_heading "$D4/02-flow-metrics-and-change-impact.md" "## 3.6 Change footprint of CR-01"
+require_heading "$D4/03-boundary-tests-flag-and-cicd.md" "## 4.3 Boundary contract test suite"
+require_count   "$D4/03-boundary-tests-flag-and-cicd.md" "| BT-" 8
+require_heading "$D4/03-boundary-tests-flag-and-cicd.md" "## 4.5 End-to-end journeys and the feature flag"
+require_heading "$D4/03-boundary-tests-flag-and-cicd.md" "## 4.6 Five-stage CI/CD pipeline"
+for h in "## 5.1 Context" "## 5.2 Decision" "## 5.3 Alternatives considered" "## 5.4 Consequences"; do
+  require_heading "$ADR2" "$h"
+done
+require_heading "$D4/04-sprint-3-retrospective.md" "## 6.3 Pull request review records"
+require_heading "$D4/04-sprint-3-retrospective.md" "## 6.4 Sprint 3 retrospective"
+for img in $(grep -rhoE 'images/[a-z0-9-]+\.png' "$D4" | sort -u); do
+  [[ -f "$D4/$img" ]] || fail "missing picture $D4/$img"
+done
+for img in $(grep -hoE 'milestone-4/images/[a-z0-9-]+\.png' "$ADR2" | sort -u); do
+  [[ -f "docs/$img" ]] || fail "missing picture docs/$img"
+done
+left4=$(grep -rniE 'team to fill|team to confirm|\[fill\]|done / not done' "$D4" "$ADR2" || true)
+if [[ -n "$left4" ]]; then echo "$left4"; fail "Milestone 4 still has team fields to fill"; else pass "no unfilled Milestone 4 fields"; fi
+hidden=$(LC_ALL=C grep -rlF $'\xe2\x80\x8b' "$D4" "$ADR2" || true)
+if [[ -n "$hidden" ]]; then echo "$hidden"; fail "hidden zero-width characters (copied from Word)"; else pass "no hidden zero-width characters"; fi
+
 echo "== No unfilled placeholders (Appendix C.1) =="
 # The literal phrase {{placeholder}} is allowed where the docs talk about the rule itself.
 left=$(grep -rnE '\{\{[^}]*\}\}' README.md "$DOCS" | grep -vF '{{placeholder}}' || true)

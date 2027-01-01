@@ -206,3 +206,20 @@ The script checks that every required file and heading exists, that the Mermaid 
 | 3.4 | ADR-001 | [ADR-001](docs/ADR-001-layered-architecture.md) |
 | 3.4 | Sprint 2 review and retrospective | [04](docs/milestone-3/04-sprint-2-retrospective.md) |
 | — | UI/UX design | [05](docs/milestone-3/05-ui-ux-design.md) |
+
+
+## Milestone 4 deliverables
+
+| # | Deliverable | File |
+|---|---|---|
+| — | Sprint 3 overview, feedback on Milestone 3 | [00](docs/milestone-4/00-sprint-3-overview.md) |
+| 4.1 | Legacy characterisation (CH-01 to CH-13), SD-01, seam, refactoring steps | [01](docs/milestone-4/01-legacy-characterisation-and-seam.md) |
+| 4.2 | Flow metrics, velocity misuse, CR-01 change impact and footprint | [02](docs/milestone-4/02-flow-metrics-and-change-impact.md) |
+| 4.3 | Boundary tests (BT-01 to BT-15), journeys, feature flag, five-stage pipeline | [03](docs/milestone-4/03-boundary-tests-flag-and-cicd.md) |
+| 4.3 | ADR-002: approval gate and feature flag | [ADR-002](docs/ADR-002-injected-change-and-flag.md) |
+| — | Sprint 3 reviews and retrospective | [04](docs/milestone-4/04-sprint-3-retrospective.md) |
+| — | UI/UX design for CR-01 | [05](docs/milestone-4/05-ui-ux-design.md) |
+
+**Checks.** `scripts/check.sh` now also checks the Milestone 4 files, headings, pictures, empty team fields and hidden characters. `scripts/check-layers.sh` forbids every layer from importing `hospital.legacy`, and `scripts/test-check-layers.sh` proves it with LC-08.
+
+**Walkthrough order (about 9 minutes):** legacy seam (01, Figures 2.6 and 2.7) → CR-01 footprint (02, Figure 3.5) → feature flag and journeys (03, Section 4.5) → the five CI stages (03, Figure 4.7) → ADR-002 → Milestone 3 feedback (00, Section 1.6).
