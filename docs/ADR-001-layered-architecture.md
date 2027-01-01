@@ -8,7 +8,7 @@
 | Status    | Accepted on 1 January 2027: reviewed by Laven and merged in pull request #13 |
 | Date      | 1 January 2027 (Sprint 2)                                                                                             |
 | Deciders  | Zhin (modelling lead), Laven (repository and CI lead)                                                                                                                |
-| Related   | DN-01 (in-memory storage), Milestone 2 Sections 3.1 to 3.5 (ports and Composition Root), Section 4 of this report                                                    |
+| Related   | DN-01 (in-memory storage), Milestone 2 Sections 3.1 to 3.5 ([02-interfaces-and-dip.md](milestone-2/02-interfaces-and-dip.md)), Milestone 3 Section 4 ([03-layered-package-architecture.md](milestone-3/03-layered-package-architecture.md))                                                    |
 
 ## 5.1 Context
 
@@ -22,7 +22,7 @@
 
 ## 5.2 Decision
 
-We organise all classes into four packages, **ui**, **application**, **domain** and **infrastructure**, plus a root package that holds only the Composition Root. Dependencies follow the Permitted-Dependency Matrix in Section 4.2: ui → application → domain, and infrastructure → domain. The ui may read domain result values only, never domain ports or policies. The domain depends on nothing outside itself and owns every port. The direction is enforced by scripts/check-layers.sh in the check gate and by a reviewer checklist item.
+We organise all classes into four packages, **ui**, **application**, **domain** and **infrastructure**, plus a root package that holds only the Composition Root. Dependencies follow the Permitted-Dependency Matrix in [Section 4.2](milestone-3/03-layered-package-architecture.md#42-permitted-dependency-matrix-104): ui → application → domain, and infrastructure → domain. The ui may read domain result values only, never domain ports or policies. The domain depends on nothing outside itself and owns every port. The direction is enforced by scripts/check-layers.sh in the check gate and by a reviewer checklist item.
 
 ## 5.3 Alternatives considered
 
@@ -30,7 +30,7 @@ We organise all classes into four packages, **ui**, **application**, **domain** 
 |-----------------------------------------------------|--------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
 | A. Stay in one flat package                         | Keep all types together and rely on discipline                                 | Nothing stops domain → infrastructure imports. The Milestone 2 DIP design would depend on memory alone                                             |
 | B. Package by feature                               | booking, lifecycle and registry packages, each with its own model and adapters | Appointment, TimeSlot and the store are shared by all features, so they would be copied or would create cycles between features                    |
-| C. Four layers + root (chosen)                      | Section 4                                                                      | —                                                                                                                                                  |
+| C. Four layers + root (chosen)                      | [Section 4](milestone-3/03-layered-package-architecture.md)                            | —                                                                                                                                                  |
 | D. Full hexagonal with one build module per adapter | Separate Gradle modules for domain, each adapter and the app                   | Strongest isolation, but four build files and a module graph for a two-person, design-only project. Packages give the same direction with a script |
 
 ![Figure 5.1](milestone-3/images/figure-5-1.png)
@@ -44,15 +44,15 @@ We organise all classes into four packages, **ui**, **application**, **domain** 
 | The domain can be traced and tested with no console, clock or registry (all 23 ST tests and the policy tests need none) | More packages and imports to explain; every new class needs a decided home                        |
 | Replacing memory with a database touches infrastructure and the root only                                               | The root package is an exception to "four packages" and must be explained                         |
 | The check script turns a design rule into a red build, so the rule survives new team members                            | The script checks import lines only; reflection or a fully qualified name in code would escape it |
-| Package metrics (Section 4.3) give a shared language for review                                                         | domain.model sits near the zone of pain (D = 0.73), accepted and recorded                         |
+| Package metrics ([Section 4.3](milestone-3/03-layered-package-architecture.md#43-package-principles-105)) give a shared language for review                                                         | domain.model sits near the zone of pain (D = 0.73), accepted and recorded                         |
 
 ## 5.5 Verification
 
 - scripts/check-layers.sh runs in GitHub Actions on every pull request; tests LC-01 to LC-07 prove it passes and fails as intended.
 
-- Reviewer checklist item (Section 6.3.3): "Does any new import break the matrix? Does every new class appear in Figure 4.2?"
+- Reviewer checklist item (Section 6.3.3 in milestone-3/04-sprint-2-retrospective.md, added in Step 5): "Does any new import break the matrix? Does every new class appear in Figure 4.2?"
 
-- Walkthrough: trace US-03 through Figure 4.4 and show that no arrow points away from the domain.
+- Walkthrough: trace US-03 through Figure 4.4 in [03-layered-package-architecture.md](milestone-3/03-layered-package-architecture.md) and show that no arrow points away from the domain.
 
 ## 5.6 Revisit triggers
 
