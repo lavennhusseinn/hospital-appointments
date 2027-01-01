@@ -59,7 +59,7 @@ BT-01 to BT-10 write a real file into a temporary folder and read it with the re
 | BT-10  | The file is replaced between two calls: AP-101 becomes REVOKED                       | recordsFor("P6") twice                | First APPROVED, then REVOKED. There is no cache                                   |
 | BT-11  | Server answers 503                                                                   | lookup("P1")                          | DIRECTORY\_UNAVAILABLE. The server counted exactly 1 request                      |
 | BT-12  | Server sends the headers, then holds the body                                        | lookup("P1")                          | DIRECTORY\_UNAVAILABLE after about 2 seconds, not later than 3. Exactly 1 request |
-| BT-13  | Server answers 200 with a) OK\|P1\|01 b) OK\|P6\|04 c) NF\|P9                        | lookup of each patient                | a\) FOUND, STANDARD b) FOUND, REFERRAL c) UNKNOWN\_PATIENT                        |
+| BT-13  | Server answers 200 with a) OK\|P1\|01 b) OK\|P6\|04 c) NF\|P9 d) OK\|P4\|03 | lookup of each patient | a\) FOUND, STANDARD b) FOUND, REFERRAL c) UNKNOWN\_PATIENT d) INVALID\_RECORD: code 03 stays invalid while 04 is added (AD-11, R-11) |
 | BT-14  | a\) nothing listens on the port b) 200 with an HTML error page                       | lookup("P1")                          | a\) DIRECTORY\_UNAVAILABLE b) INVALID\_RECORD                                     |
 | BT-15  | Flag file: a) value true b) value false c) value yes d) line missing e) file missing | isOn()                                | a\) true. All others false                                                        |
 
