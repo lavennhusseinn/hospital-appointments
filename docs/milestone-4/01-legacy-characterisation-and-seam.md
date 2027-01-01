@@ -35,7 +35,7 @@ A smell is a reason to look closer, not a verdict. Each row therefore names a co
 | **ID** | **Smell**                          | **Evidence**                                                                                                     | **Difficulty it causes**                                                          |
 |--------|------------------------------------|------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------|
 | SM-7   | Hidden dependency: clock           | LocalDate.now() inside generate()                                                                                | The text changes every day, so no test can compare it with a fixed answer         |
-| SM-8   | Hidden dependency: global data     | Legacy​Billing​Data.loadRows() is called inside the method                                                         | A test cannot choose its own invoices                                             |
+| SM-8   | Hidden dependency: global data     | LegacyBillingData.loadRows() is called inside the method                                                         | A test cannot choose its own invoices                                             |
 | SM-9   | Hidden dependency: locale          | String.format without a locale                                                                                   | The same data prints 2.00 on one computer and 2,00 on another                     |
 | SM-10  | Long Method                        | Reading, rules, formatting and totals in one method                                                              | To change a rate, one must read the table layout as well                          |
 | SM-11  | Magic numbers, duplicated branches | 7, 2.00, 40.00 and 14, 1.00, 20.00. Each free-day number appears twice, in the comparison and in the subtraction | A change in one of the two places gives a wrong penalty without an error          |
@@ -51,7 +51,7 @@ A seam is a place where the behaviour can be changed without editing the code at
 |-------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------|
 | Public entry, unchanged | generate() : String is static and public. Name, parameters and result stay as they are, so every existing caller still works                    |
 | The seam, new           | generate(rows, today) : String is static and package-private. It holds the old body, moved without any other edit                               |
-| Connection              | The public method does one thing: it calls the new method with Legacy​Billing​Data.loadRows() and LocalDate.now()                                 |
+| Connection              | The public method does one thing: it calls the new method with LegacyBillingData.loadRows() and LocalDate.now()                                 |
 | Enabling point          | The argument list. Production passes the live values. A test passes its own list and 2026-12-15                                                 |
 | Why package-private     | Tests in the same package can reach it, and other packages cannot start to depend on it                                                         |
 | Not part of the seam    | The locale (SM-9). The test sets the default locale to Locale.ROOT before each test and restores it afterwards. CH-11 pins the comma on purpose |
@@ -76,10 +76,10 @@ These tests record what the report does today. Green means “unchanged”. It d
 | CH-06     | PRIORITY, a) 33 b) 34 c) 35 days                                          | a\) 19.00 b) 20.00 c) 20.00                                   | Expected                               |
 | CH-07     | a\) Due today, 0 days b) STANDARD, 30 days, paid                          | Neither is listed or counted                                  | Expected                               |
 | **CH-08** | **REFERRAL, a) 1 b) 10 c) 100 days**                                      | **a) 5.00 b) 50.00 c) 500.00. No free day, no maximum**       | **Suspected defect SD-01**             |
-| CH-09     | a\) standard (small letters), 8 days b) PRIORITY\_​CHRONIC, 10 days        | a\) 40.00 instead of 2.00 b) 50.00 instead of 0.00            | Suspected defect, same cause           |
+| CH-09     | a\) standard (small letters), 8 days b) PRIORITY\_CHRONIC, 10 days        | a\) 40.00 instead of 2.00 b) 50.00 instead of 0.00            | Suspected defect, same cause           |
 | CH-10     | P1 STANDARD 8, P2 PRIORITY 15, P6 REFERRAL 10 days                        | The full text of Figure 2.4, character by character           | Expected, except the P6 line           |
 | CH-11     | As CH-03, default locale Germany                                          | 2,00 with a comma                                             | Surprising (Q-2)                       |
-| CH-12     | Category is missing (null), a) 3 days b) paid                             | a\) Null​Pointer​Exception b) no error, the row is skipped      | Unknown (Q-3)                          |
+| CH-12     | Category is missing (null), a) 3 days b) paid                             | a\) NullPointerException b) no error, the row is skipped      | Unknown (Q-3)                          |
 | CH-13     | Public generate() and the original copy of the class, same rows, same day | The two texts are equal                                       | Check of the seam itself               |
 
 ![Figure 2.4](images/figure-2-4.png)
@@ -95,11 +95,11 @@ These tests record what the report does today. Green means “unchanged”. It d
 | **Field**                          | **SD-01**                                                                                                                                         |
 |------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
 | Title                              | A category that is not STANDARD or PRIORITY is charged 5.00 a day, with no free days and no maximum                                               |
-| Where                              | The final else branch of Legacy​Clinic​Billing​Report.generate()                                                                                     |
+| Where                              | The final else branch of LegacyClinicBillingReport.generate()                                                                                     |
 | Evidence                           | CH-08 and CH-09. A referral patient 10 days late pays 50.00. A Standard patient pays 6.00 for the same delay, and a Priority patient pays nothing |
-| Why we suspect a defect            | No rule R-1 to R-23 mentions this rate. The branch also catches typing mistakes and the name PRIORITY\_​CHRONIC, which our own system uses         |
+| Why we suspect a defect            | No rule R-1 to R-23 mentions this rate. The branch also catches typing mistakes and the name PRIORITY\_CHRONIC, which our own system uses         |
 | Why it matters now                 | CR-01 creates real REFERRAL patients. From the first unpaid referral invoice, the report would bill an amount that nobody approved                |
-| What we do in this milestone       | Nothing to the behaviour. CH-08 and CH-09 pin it, and the refactored design gives the branch a visible name (ANY\_​OTHER\_​TEXT\_​RULE)              |
+| What we do in this milestone       | Nothing to the behaviour. CH-08 and CH-09 pin it, and the refactored design gives the branch a visible name (ANY\_OTHER\_TEXT\_RULE)              |
 | Question for the requirement owner | Which penalty applies to referral patients, and should an unknown category stop the report or be listed as “unknown category”?                    |
 | Owner and status                   | Clinic manager (requirement owner) · Open. Logged for the owner’s decision and not changed in this milestone                |
 | How it will be closed              | Step RF-7, in its own pull request. CH-08 and CH-09 are then replaced on purpose by tests of the new rule                                         |
@@ -117,7 +117,7 @@ Each row is one commit. CH-01 to CH-13 run after every step and do not change be
 | RF-2     | Extract Method                             | The three branches become penaltyFor(category, daysLate)                                       | CH-02 to CH-09                                                 |
 | RF-3     | Extract Method                             | Line, header and total become formatLine, formatHeader and formatTotal                         | CH-01, CH-10, CH-11                                            |
 | RF-4     | Extract Class, Move Method                 | Free days, rate and maximum become the value object PenaltyRule. The calculation moves into it | CH-02 to CH-09, most of all the edges 7/8, 14/15, 26/27, 33/34 |
-| RF-5     | Extract Class, Move Method                 | The three format methods move to Billing​Report​Formatter                                        | CH-01, CH-10, CH-11                                            |
+| RF-5     | Extract Class, Move Method                 | The three format methods move to BillingReportFormatter                                        | CH-01, CH-10, CH-11                                            |
 | RF-6     | Rename, tidy                               | Clear names, for-each loop, StringBuilder                                                      | All 13                                                         |
 | RF-7     | **Functional change, not a refactoring**   | Only after the answer to SD-01. Own branch, own tests, own review                              | CH-08 and CH-09 replaced, all others unchanged                 |
 

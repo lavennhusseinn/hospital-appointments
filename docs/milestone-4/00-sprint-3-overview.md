@@ -16,7 +16,7 @@ Names and numbers from the earlier reports keep their meaning. New items continu
 | Change request     | CR-01: a third patient category, External Referral Patients (REFERRAL). At most 1 active appointment of up to 30 minutes, and only with an active, non-expired approval for that patient, doctor specialty and date |
 | New boundary       | A file-based Referral Approval Register (TSV), written by the Referral Office and only read by our system                                                                                                           |
 | Rollout            | Feature flag referral.booking.enabled, OFF by default                                                                                                                                                               |
-| Legacy work        | Legacy​Clinic​Billing​Report is pinned by 13 characterisation tests, gets one seam and a 7-step refactoring plan. One suspected defect is logged, SD-01                                                                |
+| Legacy work        | LegacyClinicBillingReport is pinned by 13 characterisation tests, gets one seam and a 7-step refactoring plan. One suspected defect is logged, SD-01                                                                |
 | Flow metrics       | Computed from the 14 real pull requests in the team repository (9 up to Milestone 2, 5 for Milestone 3). Median cycle time 10 minutes, mean 1.4 days. Section 3.2 explains the gap                                  |
 | Main design result | 6 existing types change by a few lines, 41 stay untouched, 15 are added. BookingPolicy and its contract do not change                                                                                               |
 | Still out of scope | Database (DN-01), login, a screen to manage approvals, several receptionists at once, any real deployment                                                                                                           |
@@ -42,12 +42,12 @@ Repository: https://github.com/lavennhusseinn/hospital-appointments.
 
 | **Deliverable**                                     | **Section** | **Repository file**                                     | **Textbook**             |
 |-----------------------------------------------------|-------------|---------------------------------------------------------|--------------------------|
-| 4.1 Legacy characterisation, seam, refactoring plan | Section 2   | docs/​milestone-4/​01-legacy-characterisation-and-seam.md | Chapter 11               |
-| 4.2 Flow metrics and change impact of CR-01         | Section 3   | docs/​milestone-4/​02-flow-metrics-and-change-impact.md   | Chapter 12, Figure 14.1  |
-| 4.3 Boundary tests, flag, journeys, pipeline        | Section 4   | docs/​milestone-4/​03-boundary-tests-flag-and-cicd.md     | Chapter 13               |
-| 4.3 ADR-002                                         | Section 5   | docs/​ADR-002-injected-change-and-flag.md                | Chapter 13, Template C.5 |
-| Reviews and Sprint 3 retrospective                  | Section 6   | docs/​milestone-4/​04-sprint-3-retrospective.md           | Templates C.8, C.12      |
-| UI/UX design for CR-01                              | Section 7   | docs/​milestone-4/​05-ui-ux-design.md                     | Chapter 4.2              |
+| 4.1 Legacy characterisation, seam, refactoring plan | Section 2   | [docs/milestone-4/01-legacy-characterisation-and-seam.md](01-legacy-characterisation-and-seam.md) | Chapter 11               |
+| 4.2 Flow metrics and change impact of CR-01         | Section 3   | [docs/milestone-4/02-flow-metrics-and-change-impact.md](02-flow-metrics-and-change-impact.md)   | Chapter 12, Figure 14.1  |
+| 4.3 Boundary tests, flag, journeys, pipeline        | Section 4   | [docs/milestone-4/03-boundary-tests-flag-and-cicd.md](03-boundary-tests-flag-and-cicd.md)     | Chapter 13               |
+| 4.3 ADR-002                                         | Section 5   | [docs/ADR-002-injected-change-and-flag.md](../ADR-002-injected-change-and-flag.md)                | Chapter 13, Template C.5 |
+| Reviews and Sprint 3 retrospective                  | Section 6   | [docs/milestone-4/04-sprint-3-retrospective.md](04-sprint-3-retrospective.md)           | Templates C.8, C.12      |
+| UI/UX design for CR-01                              | Section 7   | [docs/milestone-4/05-ui-ux-design.md](05-ui-ux-design.md)                     | Chapter 4.2              |
 
 ## 1.5 Rules and sample data
 
@@ -81,9 +81,9 @@ Why code 04? Milestone 3 reserved registry code 03 for staff. Referral therefore
 | **Milestone 3**                                  | **Milestone 4**                                                                           | **Reason**                                                                                                                                                                                        |
 |--------------------------------------------------|-------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Two tiers                                        | Three tiers: REFERRAL is added to PatientTier                                             | CR-01                                                                                                                                                                                             |
-| Five checks in book(...)                         | Seven checks. Checks 4 and 6 ask Referral​Approval​Gate                                     | R-19 to R-22                                                                                                                                                                                      |
+| Five checks in book(...)                         | Seven checks. Checks 4 and 6 ask ReferralApprovalGate                                     | R-19 to R-22                                                                                                                                                                                      |
 | A doctor is only an ID                           | DoctorDirectory gives the specialty of a doctor                                           | CR-01 compares the approval with the doctor specialty (DN-04)                                                                                                                                     |
-| The registry is reached through a client library | Http​Patient​Registry​Client puts the same one-method contract over HTTP                     | The specification asks for timeout and 503 tests on a real client                                                                                                                                 |
+| The registry is reached through a client library | HttpPatientRegistryClient puts the same one-method contract over HTTP                     | The specification asks for timeout and 503 tests on a real client                                                                                                                                 |
 | Packages ui, application, domain, infrastructure | The same four, with the same dependency matrix. legacy is an isolated package beside them | The billing report is old code. Nothing may import it. check-layers.sh gets one more rule, and test LC-08 proves it: a fixture in which application imports hospital.legacy must give exit code 1 |
 
 Two change pressures are new. **CP-9**, Referral Office: new approval rules or a new file format. They land in ApprovalRecord and FileApprovalRegister. **CP-10**, Clinic IT: switch a feature on or off without a restart. It lands in FileReferralFlag.
@@ -97,4 +97,4 @@ Two change pressures are new. **CP-9**, Referral Office: new approval rules or a
 - The five-stage pipeline is a design. The workflow that runs in the repository today checks the documents and the layer rule (Section 4.6); stages 2 to 5 need code.
 - The approval register and its format are constructed. A real Referral Office would give its own format, and only FileApprovalRegister would change.
 - Appointments are still kept in memory (DN-01).
-- The Milestone 3 files were merged on 1 January 2027 (pull requests 10 to 14). The records that only the team can add after the Milestone 4 pull requests are marked in yellow and listed in Appendix B.
+- The Milestone 3 files were merged on 1 January 2027 (pull requests 10 to 14). The records that only the team can add after the Milestone 4 pull requests (review links, hours, retrospective) are filled in [04-sprint-3-retrospective.md](04-sprint-3-retrospective.md).
